@@ -7,7 +7,9 @@ API, DB, nginx를 집 서버 한 대에서 돌리고, 밖에서는 Cloudflare Tu
 ```
 
 ## 처음 설치
-필요한 것: Ubuntu, Docker(compose 포함), git. 실행하는 계정이 `docker` 그룹에 있어야 한다.
+필요한 것: Ubuntu, Docker(compose 포함), git. 실행하는 계정이 `docker` 그룹에 있어야 한다. `docker-buildx`도 설치해 두면 좋다 (`sudo apt install docker-buildx`). 없으면 곧 사라질 예전 방식으로 이미지를 만든다.
+
+첫 배포는 라이브러리를 내려받느라 10분쯤 걸린다. 그다음부터는 `requirements.txt`가 바뀔 때만 오래 걸린다.
 
 ```bash
 git clone -b main https://github.com/Team-chagok/chagok-backend.git ~/chagok

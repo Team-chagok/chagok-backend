@@ -12,7 +12,8 @@ APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 IMAGE_ENV="$APP_DIR/.image.env"
 cd "$APP_DIR"
 
-compose() { bash "$APP_DIR/deploy/home/compose.sh" "$@"; }
+# 입력을 막아 둔다. 안 그러면 ssh 로 넘긴 스크립트의 나머지를 docker compose 가 읽어 버린다
+compose() { bash "$APP_DIR/deploy/home/compose.sh" "$@" < /dev/null; }
 env_value() { sed -n "s/^$1=//p" "$APP_DIR/.env" | tail -1; }
 up() { API_IMAGE="$1" compose up -d --remove-orphans --wait --wait-timeout 120; }
 
