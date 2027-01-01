@@ -62,5 +62,5 @@ cd ~/chagok && git pull && ./deploy/home/deploy.sh
 ```bash
 export COMPOSE_PROJECT_NAME=chagok-trial HOME_PORT=8091
 ./deploy/home/init-env.sh https://app.example.com && ./deploy/home/deploy.sh
-./deploy/home/compose.sh down -v    # 끝나면 DB 까지 지운다. 운영 환경에서는 실행하지 않는다
+./deploy/home/compose.sh down -v    # 끝나면 DB 까지 지운다. 운영(chagok-home)에서는 거부된다
 ```

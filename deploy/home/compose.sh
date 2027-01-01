@@ -14,7 +14,14 @@ if grep -qE '^TUNNEL_TOKEN=.+' "$APP_DIR/.env"; then
     profiles=(--profile tunnel)
 fi
 
+PROJECT="${COMPOSE_PROJECT_NAME:-chagok-home}"
+# 운영 DB 와 제보 사진은 볼륨에 있다. 볼륨까지 지우는 명령은 시험 환경에서만 실행한다
+if [ "$PROJECT" = "chagok-home" ] && [ "${1:-}" = "down" ] && [[ " $* " =~ \ (-v|--volumes)\  ]]; then
+    echo "❌ 운영 DB 가 지워지는 명령이라 실행하지 않습니다" >&2
+    exit 1
+fi
+
 # 이름을 고정해야 폴더 이름이 바뀌어도 같은 볼륨(DB)을 쓴다. 시험할 때만 COMPOSE_PROJECT_NAME 으로 바꾼다
-exec docker compose --project-name "${COMPOSE_PROJECT_NAME:-chagok-home}" --project-directory "$APP_DIR" \
+exec docker compose --project-name "$PROJECT" --project-directory "$APP_DIR" \
     --env-file "$APP_DIR/.env" --env-file "$APP_DIR/.image.env" \
     -f "$APP_DIR/docker-compose.home.yml" ${profiles[@]+"${profiles[@]}"} "$@"
