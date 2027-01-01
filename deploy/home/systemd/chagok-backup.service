@@ -1,0 +1,6 @@
+[Unit]
+Description=차곡차곡 DB 와 제보 사진 백업
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash "@APP_DIR@/deploy/home/backup.sh"

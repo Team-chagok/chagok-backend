@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 venv/
 .env
+.image.env
+.deploy.lock
 .env.example
 .pytest_cache/
 *.egg-info/

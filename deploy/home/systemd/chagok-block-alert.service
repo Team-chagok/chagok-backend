@@ -1,0 +1,6 @@
+[Unit]
+Description=차곡차곡 전날 밤 막힘 알림
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash "@APP_DIR@/deploy/home/compose.sh" exec -T api python -m app.jobs.block_alert
