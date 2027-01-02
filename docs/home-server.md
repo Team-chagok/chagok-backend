@@ -1,9 +1,10 @@
 # 집 서버 설치와 운영
 
-API, DB, nginx를 집 서버 한 대에서 돌리고, 밖에서는 Cloudflare Tunnel로만 들어온다. 공유기에 포트를 열지 않는다.
+웹, API, DB, nginx를 집 서버 한 대에서 돌리고, 밖에서는 Cloudflare Tunnel로만 들어온다. 공유기에 포트를 열지 않는다.
 
 ```
-휴대폰·브라우저 ─https→ Cloudflare ─터널→ cloudflared → nginx → api → db
+휴대폰·브라우저 ─https→ Cloudflare ─터널→ cloudflared → nginx ─ /api/ → api → db
+                                                       └ 나머지 → 웹 화면
 ```
 
 ## 처음 설치
@@ -14,8 +15,9 @@ API, DB, nginx를 집 서버 한 대에서 돌리고, 밖에서는 Cloudflare Tu
 ```bash
 git clone -b main https://github.com/Team-chagok/chagok-backend.git ~/chagok
 cd ~/chagok
-./deploy/home/init-env.sh https://app.example.com   # 비밀값을 새로 만들어 .env 에 적는다
+./deploy/home/init-env.sh https://chagokparking.com   # 비밀값을 새로 만들어 .env 에 적는다
 ./deploy/home/deploy.sh                             # 이미지 만들기 → 마이그레이션 → 시작
+./deploy/home/deploy-web.sh                         # chagok-web 을 빌드해 띄우기
 ./deploy/home/install-timers.sh                     # 막힘 알림 22:00, 백업 04:00 (한국 시각)
 curl http://127.0.0.1:8081/health                   # 서버 안에서 확인
 ```
@@ -26,9 +28,9 @@ curl http://127.0.0.1:8081/health                   # 서버 안에서 확인
 
 ## 도메인 연결
 1. Cloudflare 대시보드에서 터널을 만들고 토큰을 `.env`의 `TUNNEL_TOKEN`에 적는다.
-2. 터널의 공개 주소를 `api.<도메인>` → `http://nginx:80`으로 잡는다.
+2. 터널의 공개 주소를 `chagokparking.com` → `http://nginx:80`으로 잡는다.
 3. `./deploy/home/compose.sh up -d --wait`를 실행하면 `cloudflared`가 켜진다.
-4. 집 밖의 휴대폰에서 `https://api.<도메인>/health`를 연다.
+4. 집 밖의 휴대폰에서 `https://chagokparking.com`를 연다.
 
 웹 주소가 바뀌면 `.env`의 `CORS_ORIGINS`를 고치고 같은 명령을 다시 실행한다.
 
@@ -36,7 +38,9 @@ curl http://127.0.0.1:8081/health                   # 서버 안에서 확인
 ```bash
 cd ~/chagok && git pull && ./deploy/home/deploy.sh
 ```
-배포 전에 백업하고, 상태 확인에 실패하면 이전 이미지로 되돌린다. 되돌리는 것은 이미지뿐이므로 마이그레이션은 이전 코드와도 맞게 작성한다.
+웹만 바뀌었으면 `./deploy/home/deploy-web.sh`를 실행한다. 네이버 지도 키(`.env`의 `VITE_NAVER_MAP_CLIENT_ID`)를 바꿨을 때도 같다.
+
+백엔드는 배포 전에 백업하고, 상태 확인에 실패하면 이전 이미지로 되돌린다. 되돌리는 것은 이미지뿐이므로 마이그레이션은 이전 코드와도 맞게 작성한다.
 
 ## 자주 쓰는 명령
 | 하려는 일 | 명령 |
@@ -55,8 +59,9 @@ cd ~/chagok && git pull && ./deploy/home/deploy.sh
 
 새 서버에서 되살리는 순서:
 ```bash
-./deploy/home/init-env.sh https://app.example.com
+./deploy/home/init-env.sh https://chagokparking.com
 ./deploy/home/deploy.sh
+./deploy/home/deploy-web.sh
 ./deploy/home/restore.sh <백업 폴더>
 ```
 주민이 한 명이라도 있는 DB에는 복구가 실행되지 않는다. 새로 만든 `SECRET_KEY`를 쓰면 모두 다시 로그인해야 한다.
@@ -65,6 +70,6 @@ cd ~/chagok && git pull && ./deploy/home/deploy.sh
 이름과 포트를 바꾸면 운영과 섞이지 않는 환경이 따로 뜬다. 다른 폴더에 받아서 실행한다.
 ```bash
 export COMPOSE_PROJECT_NAME=chagok-trial HOME_PORT=8091
-./deploy/home/init-env.sh https://app.example.com && ./deploy/home/deploy.sh
+./deploy/home/init-env.sh https://chagokparking.com && ./deploy/home/deploy.sh
 ./deploy/home/compose.sh down -v    # 끝나면 DB 까지 지운다. 운영(chagok-home)에서는 거부된다
 ```

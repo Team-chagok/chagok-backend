@@ -51,7 +51,9 @@ API_IMAGE="$NEW_IMAGE" compose run --rm -T --no-deps api alembic upgrade head
 
 echo "▶ 재시작"
 if up "$NEW_IMAGE"; then
-    echo "API_IMAGE=$NEW_IMAGE" > "$IMAGE_ENV"
+    # 웹 이미지(WEB_IMAGE) 줄은 그대로 둔다
+    { grep -v '^API_IMAGE=' "$IMAGE_ENV" || true; echo "API_IMAGE=$NEW_IMAGE"; } > "$IMAGE_ENV.new"
+    mv "$IMAGE_ENV.new" "$IMAGE_ENV"
     # 이 서버에는 다른 프로젝트도 있으니 chagok-api 이미지만 정리한다. 지금 것과 바로 전 것은 남긴다
     docker image ls --format '{{.Repository}}:{{.Tag}}' chagok-api \
         | grep -E '^chagok-api:[0-9a-f]{12}$' | grep -vxF -e "$NEW_IMAGE" -e "${PREV_IMAGE:-$NEW_IMAGE}" \

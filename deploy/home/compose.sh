@@ -21,6 +21,10 @@ if [ "$PROJECT" = "chagok-home" ] && [ "${1:-}" = "down" ] && [[ " $* " =~ \ (-v
     exit 1
 fi
 
+# 파일을 연결만 하면 내용이 바뀌어도 compose 가 모른다. 값으로 넘겨 알게 한다
+NGINX_CONF_SUM="$(cksum < "$APP_DIR/deploy/home/nginx.conf" | tr ' ' -)"
+export NGINX_CONF_SUM
+
 # 이름을 고정해야 폴더 이름이 바뀌어도 같은 볼륨(DB)을 쓴다. 시험할 때만 COMPOSE_PROJECT_NAME 으로 바꾼다
 exec docker compose --project-name "$PROJECT" --project-directory "$APP_DIR" \
     --env-file "$APP_DIR/.env" --env-file "$APP_DIR/.image.env" \

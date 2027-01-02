@@ -49,8 +49,12 @@ services:
     logging: *logging
 
   nginx:
-    image: nginx:1.27-alpine
+    # 웹 파일이 든 이미지. deploy-web.sh 를 실행하기 전에는 API 만 열린다
+    image: ${WEB_IMAGE:-nginx:1.27-alpine}
     restart: unless-stopped
+    # nginx.conf 내용이 바뀌면 컨테이너를 새로 띄우게 한다 (compose.sh 가 넣는다)
+    environment:
+      NGINX_CONF_SUM: ${NGINX_CONF_SUM:-}
     ports:
       - "127.0.0.1:${HOME_PORT:-8081}:80"
     volumes:
