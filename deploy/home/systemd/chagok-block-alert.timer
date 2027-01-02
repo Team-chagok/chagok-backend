@@ -1,0 +1,11 @@
+[Unit]
+Description=매일 22:00 (한국 시각) 막힘 알림
+
+[Timer]
+OnCalendar=*-*-* 22:00:00 Asia/Seoul
+AccuracySec=1s
+# 서버가 꺼져 있다가 늦게 켜져도 한밤중에 뒤늦게 보내지 않는다
+Persistent=false
+
+[Install]
+WantedBy=timers.target
